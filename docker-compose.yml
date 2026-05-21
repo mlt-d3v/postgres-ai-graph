@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  postgres-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: postgres-ai-graph-container
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgrespassword
+      - POSTGRES_DB=postgres_ai
+    ports:
+      - "5432:5432"
+      - "8000:8000" # PostgresML Dashboard
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    # Load pgml and age extensions at startup
+    command: postgres -c shared_preload_libraries="pgml,age"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
